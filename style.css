@@ -56,3 +56,6 @@ body.working { cursor: progress; }
 
 .lab.design { display: inline-flex; align-items: center; gap: .5em; margin-top: .4em; }
 .lab.design select { width: auto; }
+
+/* mobile rules last, so they win over the desktop rules above (the preview must not stick over the form) */
+@media (max-width: 900px) { .previewPanel { position: static; } }
