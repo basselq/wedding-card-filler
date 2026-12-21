@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sage Greenery wedding cards: fill in your details</title>
 <meta name="claude:search" content="A wedding stationery filler for the Sage Greenery set. You type the couple's names, date and venue once, add a guest list, and download print-ready PDFs of invitations, save the dates, menus, place cards, table numbers, a seating chart, a welcome sign and thank-you cards. Watercolour eucalyptus art on white cards with a live preview, like a print-your-own wedding suite.">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -29,10 +29,9 @@
     </details>
 
     <details class="step" id="guestStep"><summary><span class="n">2</span> Guest list <span id="guestCount" class="count"></span></summary>
-      <p class="hint">Needed for place cards, the seating chart and table numbers. Start from the guest list template (Excel, or a Google Sheets copy of your own): it has the columns <b>Name</b>, <b>Table</b> and <b>Meal</b> the app reads, and opens in Excel or Google Sheets. Then choose the saved file here (.xlsx or .csv), or copy your rows and paste them below. Names print in the Latin alphabet, accents included (é, ñ, ø, ł); other alphabets such as Arabic, Greek or Chinese can't be printed.</p>
+      <p class="hint">Needed for place cards, the seating chart and table numbers. Start from the guest list template: it has the columns <b>Name</b>, <b>Table</b> and <b>Meal</b> the app reads. It opens in Excel; to use Google Sheets, upload it to Google Drive and open it with Google Sheets, then download it as .xlsx or .csv when you're done. Choose your saved file here (.xlsx or .csv), or copy your rows and paste them below. Names print in the Latin alphabet, accents included (é, ñ, ø, ł); other alphabets such as Arabic, Greek or Chinese can't be printed.</p>
       <div class="row">
         <button id="templateBtn" class="btn" type="button">Excel template</button>
-        <a id="sheetLink" class="btn" href="#" target="_blank" rel="noopener" hidden>Google Sheets template</a>
         <label class="btn">Choose file<input type="file" id="guestFile" accept=".csv,.tsv,.txt,.xlsx" hidden></label>
         <button id="sampleGuestsBtn" class="btn ghost" type="button">Try a sample list</button>
       </div>
@@ -84,12 +83,12 @@
 <script src="vendor/fontkit.umd.min.js"></script>
 <script src="vendor/fflate.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="engine/core.js?v=5"></script>
-<script src="engine/layouts.js?v=5"></script>
-<script src="engine/render.js?v=5"></script>
-<script src="engine/sha256.js?v=5"></script>
-<script src="sets/sage/set.js?v=5"></script>
-<script src="sets/pink/set.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="engine/core.js?v=6"></script>
+<script src="engine/layouts.js?v=6"></script>
+<script src="engine/render.js?v=6"></script>
+<script src="engine/sha256.js?v=6"></script>
+<script src="sets/sage/set.js?v=6"></script>
+<script src="sets/pink/set.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

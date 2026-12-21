@@ -17,7 +17,9 @@
 
   const card = () => set.cards.find((c) => c.id === st.card);
   const sizesFor = (c) => c.sizes.filter((z) => z.region === st.region || z.region === 'any');
-  const size = () => { const c = card(); const list = sizesFor(c); return list.find((z) => z.id === st.size[c.id]) || list[0]; };
+  // the chosen size may belong to either region (the menu lists both); with none chosen, the first size of the current region
+  const size = () => { const c = card(); const own = c.sizes.find((z) => z.id === st.size[c.id]); const list = sizesFor(c);
+    return own && (own.region === st.region || own.region === 'any') ? own : list[0]; };
   const data = () => Object.assign({}, st.details, { guests: st.guests, cards: st.cards, region: st.region });
   const slug = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -109,12 +111,24 @@
     document.querySelectorAll('.seg button').forEach((b) => { b.classList.toggle('on', b.dataset.region === st.region); b.setAttribute('aria-checked', b.dataset.region === st.region ? 'true' : 'false'); });
   }
   document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { st.region = b.dataset.region; save(); buildCards(); buildSizes(); renderCardFields(true); refresh(); }));
+  // every size of the card, grouped US / International / Phone; picking one from the other group switches the region
+  // (which also sets the date style and the default sizes for the other cards)
   function buildSizes() {
     const c = card(); const sel = $('sizeSel'); sel.innerHTML = '';
-    for (const z of sizesFor(c)) { const o = document.createElement('option'); o.value = z.id; o.textContent = z.label; sel.appendChild(o); }
+    for (const [reg, label] of [['us', 'US sizes'], ['intl', 'International sizes'], ['any', 'Phone']]) {
+      const list = c.sizes.filter((z) => z.region === reg); if (!list.length) continue;
+      const g = document.createElement('optgroup'); g.label = label;
+      for (const z of list) { const o = document.createElement('option'); o.value = z.id; o.textContent = z.label; g.appendChild(o); }
+      sel.appendChild(g);
+    }
     sel.value = size().id;
   }
-  $('sizeSel').addEventListener('change', () => { st.size[st.card] = $('sizeSel').value; st.page = 0; save(); refresh(); });
+  $('sizeSel').addEventListener('change', () => {
+    const c = card(); const z = c.sizes.find((x) => x.id === $('sizeSel').value); if (!z) return;
+    st.size[st.card] = z.id; st.page = 0;
+    if (z.region !== 'any' && z.region !== st.region) { st.region = z.region; buildCards(); renderCardFields(true); }
+    save(); refresh();
+  });
   function renderCardFields(placeholdersOnly) {
     const c = card(); const d = data(); const region = size().region === 'any' ? st.region : size().region;
     const box = $('cardFields');
@@ -259,7 +273,6 @@
   });
 
   WF.ensureFonts(set).then(() => { if (st.guests.length) showGuests(); });
-  if (set.guestSheetCopyUrl && /^https:\/\/docs\.google\.com\//.test(set.guestSheetCopyUrl)) { $('sheetLink').href = set.guestSheetCopyUrl; $('sheetLink').hidden = false; }
   // ---------- design picker (each design has its own unlock code; details carry over the first time) ----------
   (function () {
     const sel = $('setSel'); if (!sel) return;

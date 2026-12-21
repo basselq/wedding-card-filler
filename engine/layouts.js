@@ -42,7 +42,11 @@
     const list = spec.list(d);
     const s = WF.scaleFor(size.card, spec.ref);
     const pages = []; let cells = [];
-    const one = (entry, page, ox, oy) => {
+    // folded tent cards: each piece is printed flat at twice the height; the design sits on the lower half,
+    // which faces the guest once the piece is folded across the middle; the upper half is the blank back
+    const fold = !!size.fold, flatH = size.card.h * (fold ? 2 : 1);
+    const one = (entry, page, ox, oy0) => {
+      const oy = oy0 + (fold ? size.card.h : 0);
       const ops = WF.artOps(env, spec.layers || [], { x: ox, y: oy, w: size.card.w, h: size.card.h, bleed: page.bleed, bleedBox: page.bleedBox }, s);
       const m = spec.margin(size.card, s);
       const region = { x: ox + m.l, y: oy + m.t, w: size.card.w - m.l - m.r, h: size.card.h - m.t - m.b };
@@ -53,7 +57,7 @@
     const skip = (i) => opts.onlyPage != null && i !== opts.onlyPage; // preview draws only the page on screen
     if (opts.perPage) {
       for (const e of list) {
-        const page = WF.makePage(size.card.w, size.card.h, opts.bleed || 0);
+        const page = WF.makePage(size.card.w, flatH, opts.bleed || 0);
         if (skip(pages.length)) { pages.push({ W: page.W, H: page.H, ops: [], name: e.name }); continue; }
         cells = [];
         pages.push({ W: page.W, H: page.H, ops: one(e, page, page.x, page.y), trim: page, bleed: page.bleed, name: e.name, check: { kind: 'cells', cells } });
@@ -61,14 +65,14 @@
       return pages;
     }
     const sh = size.sheet; const cols = sh.cols, rows = sh.rows, per = cols * rows;
-    const gw = cols * size.card.w, gh = rows * size.card.h;
+    const gw = cols * size.card.w, gh = rows * flatH;
     const mx = (sh.w - gw) / 2, my = (sh.h - gh) / 2;
     for (let i = 0; i < Math.max(1, list.length); i += per) {
       const page = WF.makePage(sh.w, sh.h, 0); const ops = []; cells = [];
       if (skip(pages.length)) { pages.push({ W: page.W, H: page.H, ops, name: 'sheet' + (pages.length + 1) }); continue; }
       list.slice(i, i + per).forEach((e, j) => {
         const c = j % cols, r = Math.floor(j / cols);
-        ops.push(...one(e, page, mx + c * size.card.w, my + r * size.card.h));
+        ops.push(...one(e, page, mx + c * size.card.w, my + r * flatH));
       });
       // crop marks in the margins, in line with every cut
       const mk = { color: '#9a9a9a', lw: 0.4 }; const a = 6, b = Math.min(24, Math.min(mx, my) - 4);
@@ -77,8 +81,13 @@
         ops.push({ t: 'line', x1: x, y1: my - a, x2: x, y2: my - b, ...mk, role: 'mark' }, { t: 'line', x1: x, y1: my + gh + a, x2: x, y2: my + gh + b, ...mk, role: 'mark' });
       }
       for (let r = 0; r <= rows; r++) {
-        const y = my + r * size.card.h;
+        const y = my + r * flatH;
         ops.push({ t: 'line', x1: mx - a, y1: y, x2: mx - b, y2: y, ...mk, role: 'mark' }, { t: 'line', x1: mx + gw + a, y1: y, x2: mx + gw + b, y2: y, ...mk, role: 'mark' });
+      }
+      // fold marks: dashed ticks in the side margins, level with each fold
+      if (fold) for (let r = 0; r < rows; r++) {
+        const y = my + r * flatH + size.card.h, fk = { ...mk, dash: [2, 2] };
+        ops.push({ t: 'line', x1: mx - a, y1: y, x2: mx - b, y2: y, ...fk, role: 'mark' }, { t: 'line', x1: mx + gw + a, y1: y, x2: mx + gw + b, y2: y, ...fk, role: 'mark' });
       }
       pages.push({ W: page.W, H: page.H, ops, name: 'sheet' + (pages.length + 1), check: { kind: 'cells', cells } });
     }

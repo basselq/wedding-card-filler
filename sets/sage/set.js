@@ -26,8 +26,6 @@
       sans400: 'Montserrat-400', sans400i: 'Montserrat-400i', sans500: 'Montserrat-500' },
     watermarkFont: 'sans500',
     // SHA-256 of the unlock code printed in the buyer's instructions PDF
-    // Google Sheets copy of the guest list template (view-only original in the shop owner's Drive)
-    guestSheetCopyUrl: 'https://docs.google.com/spreadsheets/d/1JluC42afDhO1CMsu9fCGL3MCCkvbjibFmGlSIRKCMIU/copy',
     unlockHash: '4a7e68a64788d74d6dabd81ded98f77e2f0b478a63b93bfda6385e4e78f57fea',
     sample: {
       name1: 'Amelia', name2: 'James', full1: 'Amelia Hart', full2: 'James Whitmore',
@@ -157,18 +155,23 @@
     },
   });
 
+  const POSTERS = [sz('24x36', '24 x 36 in', US, 24 * IN, 36 * IN), sz('18x24', '18 x 24 in', US, 18 * IN, 24 * IN),
+    sz('16x20', '16 x 20 in', US, 16 * IN, 20 * IN), sz('11x14', '11 x 14 in', US, 11 * IN, 14 * IN),
+    sz('a1', 'A1 (594 x 841 mm)', INTL, 594 * MM, 841 * MM), sz('a2p', 'A2 poster (420 x 594 mm)', INTL, 420 * MM, 594 * MM),
+    sz('a3', 'A3 (297 x 420 mm)', INTL, 297 * MM, 420 * MM)];
+
   // ---------- Welcome sign ----------
   set.cards.push({
     id: 'welcome', name: 'Welcome sign', group: 'Wedding day', assets: ['cornerSpray'],
-    sizes: [sz('24x36', '24 x 36 in', US, 24 * IN, 36 * IN), sz('18x24', '18 x 24 in', US, 18 * IN, 24 * IN),
-      sz('a1', 'A1 (594 x 841 mm)', INTL, 594 * MM, 841 * MM), sz('a2p', 'A2 poster (420 x 594 mm)', INTL, 420 * MM, 594 * MM)],
+    sizes: POSTERS,
     fields: [{ key: 'welcome', label: 'Big word', def: 'Welcome' }, { key: 'line', label: 'Small line', def: 'to the wedding of' },
       { key: 'names', label: 'Names', auto: couple }, { key: 'date', label: 'Date', auto: date }],
     build(env, d, size, opts) {
       const card = this; const v = (k) => WF.fieldValue(card, d, k, size.region);
       return WF.layoutSingle(env, d, size, opts, {
         ref: { w: 1728, h: 2592 },
-        layers: [{ id: 'cornerSpray', anchor: 'tl', wFrac: 0.5645 }, { id: 'cornerSpray', anchor: 'br', wFrac: 0.5645, rot180: true }],
+        // on squarer signs (16 x 20, 11 x 14, A3) the corners shrink a little so they reach no further down the page than on 2:3
+        layers: (z) => { const f = 0.5645 * Math.sqrt(Math.min(1, (2 / 3) / (z.w / z.h))); return [{ id: 'cornerSpray', anchor: 'tl', wFrac: f }, { id: 'cornerSpray', anchor: 'br', wFrac: f, rot180: true }]; },
         margin: (size2, s) => ({ l: 150 * s, r: 150 * s, t: 690 * s, b: 690 * s }),
         items: () => [
           { k: 'text', text: v('welcome'), font: S, size: 247, maxW: 1400, fit: 'shrink' },
@@ -222,7 +225,9 @@
   set.cards.push({
     id: 'place', name: 'Place & escort cards', group: 'Wedding day', assets: ['sprigSmall'], needsGuests: true,
     sizes: [sz('3.5x2', '3.5 x 2 in, 10 on US Letter', US, 3.5 * IN, 2 * IN, { card: { w: 3.5 * IN, h: 2 * IN }, sheet: { w: 8.5 * IN, h: 11 * IN, cols: 2, rows: 5 } }),
-      sz('90x50', '90 x 50 mm, 10 on A4', INTL, 90 * MM, 50 * MM, { card: { w: 90 * MM, h: 50 * MM }, sheet: { w: 210 * MM, h: 297 * MM, cols: 2, rows: 5 } })],
+      sz('tent', '3.5 x 2 in folded tent, 4 on US Letter', US, 3.5 * IN, 4 * IN, { fold: true, card: { w: 3.5 * IN, h: 2 * IN }, sheet: { w: 8.5 * IN, h: 11 * IN, cols: 2, rows: 2 } }),
+      sz('90x50', '90 x 50 mm, 10 on A4', INTL, 90 * MM, 50 * MM, { card: { w: 90 * MM, h: 50 * MM }, sheet: { w: 210 * MM, h: 297 * MM, cols: 2, rows: 5 } }),
+      sz('tent90', '90 x 50 mm folded tent, 4 on A4', INTL, 90 * MM, 100 * MM, { fold: true, card: { w: 90 * MM, h: 50 * MM }, sheet: { w: 210 * MM, h: 297 * MM, cols: 2, rows: 2 } })],
     fields: [],
     options: [{ key: 'showTable', label: 'Show the table on each card (escort cards)', def: true },
       { key: 'showMeal', label: 'Show the meal choice', def: false },
@@ -246,7 +251,8 @@
   // ---------- Table numbers ----------
   set.cards.push({
     id: 'tables', name: 'Table numbers', group: 'Wedding day', assets: ['wreath'],
-    sizes: [sz('4x6', '4 x 6 in', US, 4 * IN, 6 * IN), sz('a6', 'A6 (105 x 148 mm)', INTL, 105 * MM, 148 * MM)],
+    sizes: [sz('4x6', '4 x 6 in', US, 4 * IN, 6 * IN), sz('5x7', '5 x 7 in', US, 5 * IN, 7 * IN),
+      sz('a6', 'A6 (105 x 148 mm)', INTL, 105 * MM, 148 * MM), sz('a5', 'A5 (148 x 210 mm)', INTL, 148 * MM, 210 * MM)],
     fields: [{ key: 'count', label: 'Number of tables (used when there is no guest list)', def: '12' }],
     build(env, d, size, opts) {
       const card = this;
@@ -263,8 +269,7 @@
   // ---------- Seating chart ----------
   set.cards.push({
     id: 'seating', name: 'Seating chart', group: 'Wedding day', assets: ['garland', 'sprig'], needsGuests: true,
-    sizes: [sz('24x36', '24 x 36 in', US, 24 * IN, 36 * IN), sz('18x24', '18 x 24 in', US, 18 * IN, 24 * IN),
-      sz('a1', 'A1 (594 x 841 mm)', INTL, 594 * MM, 841 * MM), sz('a2p', 'A2 poster (420 x 594 mm)', INTL, 420 * MM, 594 * MM)],
+    sizes: POSTERS,
     fields: [{ key: 'title', label: 'Title', def: 'Please find your seat' },
       { key: 'sub', label: 'Line under the title', auto: (d, r) => [couple(d), date(d, r)].filter(Boolean).join('  ·  ') }],
     options: [{ key: 'sortNames', label: 'Sort names A to Z within each table', def: false }],

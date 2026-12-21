@@ -41,7 +41,7 @@
           if (o.stroke) { opt.borderColor = P.rgb(...hex(o.stroke)); opt.borderWidth = o.lw; }
           page.drawRectangle(opt);
         } else if (o.t === 'line') {
-          page.drawLine({ start: { x: o.x1, y: pg.H - o.y1 }, end: { x: o.x2, y: pg.H - o.y2 }, thickness: o.lw, color: P.rgb(...hex(o.color)) });
+          page.drawLine({ start: { x: o.x1, y: pg.H - o.y1 }, end: { x: o.x2, y: pg.H - o.y2 }, thickness: o.lw, color: P.rgb(...hex(o.color)), dashArray: o.dash || undefined });
         }
       }
     }
@@ -86,7 +86,7 @@
         if (o.fill) { ctx.fillStyle = o.fill; ctx.fillRect(o.x, o.y, o.w, o.h); }
         if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw; ctx.strokeRect(o.x, o.y, o.w, o.h); }
       } else if (o.t === 'line') {
-        ctx.strokeStyle = o.color; ctx.lineWidth = o.lw; ctx.beginPath(); ctx.moveTo(o.x1, o.y1); ctx.lineTo(o.x2, o.y2); ctx.stroke();
+        ctx.strokeStyle = o.color; ctx.lineWidth = o.lw; ctx.setLineDash(o.dash || []); ctx.beginPath(); ctx.moveTo(o.x1, o.y1); ctx.lineTo(o.x2, o.y2); ctx.stroke(); ctx.setLineDash([]);
       }
     }
     ctx.restore();
