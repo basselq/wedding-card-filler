@@ -12,7 +12,7 @@
     doc.setCreator('Wedding card filler'); doc.setProducer('Wedding card filler');
     const fonts = {}, imgs = {};
     const font = async (k) => fonts[k] || (fonts[k] = await doc.embedFont(WF.fonts[k].bytes, { subset: false, features: WF.FEATURES }));
-    const img = async (id) => imgs[id] || (imgs[id] = await doc.embedPng(WF.assetBytes(id)));
+    const img = async (id) => imgs[id] || (imgs[id] = await (/^data:image\/jpe?g/.test(WF.assets[id].url) ? doc.embedJpg(WF.assetBytes(id)) : doc.embedPng(WF.assetBytes(id))));
     for (const pg of pages) {
       const page = doc.addPage([pg.W, pg.H]);
       if (pg.trim && pg.bleed) {
@@ -22,7 +22,12 @@
       for (const o of pg.ops) {
         if (o.t === 'img') {
           const im = await img(o.id);
-          if (o.rot180) page.drawImage(im, { x: o.x + o.w, y: pg.H - o.y, width: o.w, height: o.h, rotate: P.degrees(180) });
+          if (o.clip) {
+            const c = o.clip;
+            page.pushOperators(P.pushGraphicsState(), P.rectangle(c.x, pg.H - c.y - c.h, c.w, c.h), P.clip(), P.endPath());
+            page.drawImage(im, { x: o.x, y: pg.H - o.y - o.h, width: o.w, height: o.h });
+            page.pushOperators(P.popGraphicsState());
+          } else if (o.rot180) page.drawImage(im, { x: o.x + o.w, y: pg.H - o.y, width: o.w, height: o.h, rotate: P.degrees(180) });
           else page.drawImage(im, { x: o.x, y: pg.H - o.y - o.h, width: o.w, height: o.h });
         } else if (o.t === 'text') {
           const f = await font(o.font); const c = P.rgb(...hex(o.color));
@@ -74,7 +79,8 @@
     for (const o of pg.ops) {
       if (o.t === 'img') {
         const im = await loadImg(o.id);
-        if (o.rot180) { ctx.save(); ctx.translate(o.x + o.w, o.y + o.h); ctx.rotate(Math.PI); ctx.drawImage(im, 0, 0, o.w, o.h); ctx.restore(); }
+        if (o.clip) { ctx.save(); ctx.beginPath(); ctx.rect(o.clip.x, o.clip.y, o.clip.w, o.clip.h); ctx.clip(); ctx.drawImage(im, o.x, o.y, o.w, o.h); ctx.restore(); }
+        else if (o.rot180) { ctx.save(); ctx.translate(o.x + o.w, o.y + o.h); ctx.rotate(Math.PI); ctx.drawImage(im, 0, 0, o.w, o.h); ctx.restore(); }
         else ctx.drawImage(im, o.x, o.y, o.w, o.h);
       } else if (o.t === 'text') {
         ctx.save(); ctx.fillStyle = o.color; ctx.globalAlpha = o.opacity == null ? 1 : o.opacity;

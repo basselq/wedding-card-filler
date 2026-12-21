@@ -408,6 +408,20 @@
     return ops;
   };
 
+  // ---------- buyer's photo ----------
+  // A photo the buyer chose stays on their device: the app registers it as an asset ('photo/...') in memory.
+  // ph = { id, w, h, fx, fy, zoom }: fx/fy (0..1) is the point of the photo kept in the middle of the frame, zoom >= 1.
+  // frame = { x, y, w, h } in points. The photo covers the frame and is clipped to it.
+  WF.photoOps = function (ph, frame, role) {
+    const sc = Math.max(frame.w / ph.w, frame.h / ph.h) * Math.max(1, ph.zoom || 1);
+    const W = ph.w * sc, H = ph.h * sc;
+    const fx = ph.fx == null ? 0.5 : ph.fx, fy = ph.fy == null ? 0.4 : ph.fy;
+    const x = Math.min(frame.x, Math.max(frame.x + frame.w - W, frame.x + frame.w / 2 - fx * W));
+    const y = Math.min(frame.y, Math.max(frame.y + frame.h - H, frame.y + frame.h / 2 - fy * H));
+    return { ops: [{ t: 'img', id: ph.id, x, y, w: W, h: H, clip: { x: frame.x, y: frame.y, w: frame.w, h: frame.h }, role: role || 'bg' }], pxPerPt: 1 / sc };
+  };
+  WF.hasPhoto = (d, cardId) => { const ph = d && d.photos && d.photos[cardId]; return ph && WF.assets[ph.id] ? ph : null; };
+
   // ---------- words, dates, times ----------
   const ONES = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
   const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];

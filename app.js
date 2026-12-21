@@ -8,7 +8,7 @@
   const $ = (id) => document.getElementById(id);
 
   // ---------- state ----------
-  const blank = () => ({ details: Object.assign({}, set.sample), guests: [], cards: {}, region: 'us', card: set.cards[0].id, size: {}, bleed: false, page: 0, sample: true });
+  const blank = () => ({ details: Object.assign({}, set.sample), guests: [], cards: {}, region: 'us', card: set.cards[0].id, size: {}, bleed: false, page: 0, sample: true, photos: {} });
   let st = blank();
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.details) st = Object.assign(blank(), saved); } catch (e) { /* ignore */ }
   let unlocked = false;
@@ -20,7 +20,7 @@
   // the chosen size may belong to either region (the menu lists both); with none chosen, the first size of the current region
   const size = () => { const c = card(); const own = c.sizes.find((z) => z.id === st.size[c.id]); const list = sizesFor(c);
     return own && (own.region === st.region || own.region === 'any') ? own : list[0]; };
-  const data = () => Object.assign({}, st.details, { guests: st.guests, cards: st.cards, region: st.region });
+  const data = () => Object.assign({}, st.details, { guests: st.guests, cards: st.cards, region: st.region, photos: st.photos || {} });
   const slug = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
   // ---------- unlock ----------
@@ -142,6 +142,7 @@
       const w = input(f, st.cards[c.id][f.key], autoText(f, d, region), (v) => { st.cards[c.id][f.key] = v; save(); refresh(); });
       w.querySelector('input,textarea').dataset.key = f.key; box.appendChild(w);
     }
+    photoControls(c);
     const ob = $('cardOptions'); ob.innerHTML = '';
     for (const o of c.options || []) {
       const l = document.createElement('label'); l.className = 'chk';
@@ -150,6 +151,79 @@
       l.appendChild(cb); l.appendChild(document.createTextNode(' ' + o.label)); ob.appendChild(l);
     }
     if (c.needsGuests && !st.guests.length) $('guestStep').open = true;
+  }
+  // ---------- buyer's photo (save the date, thank-you card) ----------
+  // The photo is read and shrunk in this browser and kept on this device; it is never uploaded.
+  const PHOTO_MAX = 2400; let photoSeq = 0; const photoUnsaved = {};
+  const photoKey = (cid) => KEY + ':photo:' + cid;
+  // photos live in IndexedDB (room for several megabytes, unlike localStorage); if it is unavailable they last until the page closes
+  const idb = (mode, fn) => new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('no indexedDB'));
+    const rq = indexedDB.open('wedding-card-photos', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('photos');
+    rq.onerror = () => rej(rq.error);
+    rq.onsuccess = () => { const db = rq.result; const tx = db.transaction('photos', mode); const r = fn(tx.objectStore('photos')); tx.oncomplete = () => { db.close(); res(r && r.result); }; tx.onerror = () => { db.close(); rej(tx.error); }; };
+  });
+  const photoGet = (cid) => idb('readonly', (os) => os.get(photoKey(cid)));
+  const photoPut = (cid, url) => idb('readwrite', (os) => os.put(url, photoKey(cid)));
+  const photoDel = (cid) => idb('readwrite', (os) => os.delete(photoKey(cid))).catch(() => {});
+  function registerPhoto(cid, url, w, h) { const id = 'photo/' + set.id + '/' + cid + '/' + (++photoSeq); WF.registerAsset(id, url, { w, h }); return id; }
+  async function restorePhotos() {
+    st.photos = st.photos || {};
+    for (const cid of Object.keys(st.photos)) {
+      const ph = st.photos[cid];
+      if (ph && ph.id && WF.assets[ph.id]) continue; // still in memory
+      let url = null; try { url = await photoGet(cid); } catch (e) { /* ignore */ }
+      if (!url || !ph || !ph.w) { delete st.photos[cid]; continue; }
+      ph.id = registerPhoto(cid, url, ph.w, ph.h);
+    }
+  }
+  async function readPhoto(file) {
+    let src;
+    try { src = await createImageBitmap(file); }
+    catch (e) {
+      src = await new Promise((res, rej) => { const i = new Image(); const u = URL.createObjectURL(file); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('unreadable')); }; i.src = u; });
+    }
+    const w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight;
+    if (!w0 || !h0) throw new Error('unreadable');
+    const k = Math.min(1, PHOTO_MAX / Math.max(w0, h0)); const w = Math.round(w0 * k), h = Math.round(h0 * k);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(src, 0, 0, w, h);
+    return { url: cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  function photoControls(c) {
+    const box = $('photoBox'); box.innerHTML = ''; box.hidden = !c.photo; if (!c.photo) return;
+    const ph = st.photos && st.photos[c.id];
+    const row = document.createElement('div'); row.className = 'row';
+    const lab = document.createElement('label'); lab.className = 'btn'; lab.textContent = ph ? 'Change photo' : 'Add a photo';
+    const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/jpeg,image/png,image/webp,image/*'; fi.hidden = true; lab.appendChild(fi); row.appendChild(lab);
+    if (ph) { const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn ghost'; rm.textContent = 'Remove photo'; rm.addEventListener('click', () => { delete st.photos[c.id]; photoDel(c.id); save(); photoControls(c); refresh(); }); row.appendChild(rm); }
+    box.appendChild(row);
+    const hint = document.createElement('p'); hint.className = 'hint';
+    hint.textContent = ph ? 'Move and zoom the photo so faces sit well above the leaves along its bottom edge.' + (photoUnsaved[c.id] ? ' This browser can\u2019t keep the photo, so add it again if you come back later.' : '')
+      : 'Optional: add a photo (JPG or PNG) for a photo version of this card. It stays on this device and is never uploaded.';
+    box.appendChild(hint);
+    const msg = document.createElement('p'); msg.className = 'msg warn'; msg.id = 'photoMsg'; box.appendChild(msg);
+    fi.addEventListener('change', async () => {
+      const f = fi.files[0]; if (!f) return; msg.textContent = 'Reading the photo…';
+      try {
+        const r = await readPhoto(f);
+        st.photos = st.photos || {};
+        st.photos[c.id] = { id: registerPhoto(c.id, r.url, r.w, r.h), w: r.w, h: r.h, fx: 0.5, fy: 0.4, zoom: 1 };
+        photoUnsaved[c.id] = false;
+        save(); photoControls(c); refresh();
+        try { await photoPut(c.id, r.url); } catch (e) { photoUnsaved[c.id] = true; photoControls(c); }
+      } catch (e) { msg.textContent = 'This photo couldn\u2019t be read here. Try a JPG or PNG (on an iPhone, share it as "Most Compatible", or take a screenshot of it).'; }
+    });
+    if (!ph) return;
+    const sl = (label, val, min, max, set1) => {
+      const l = document.createElement('label'); l.className = 'lab'; l.textContent = label;
+      const r = document.createElement('input'); r.type = 'range'; r.min = min; r.max = max; r.value = val; r.setAttribute('aria-label', label);
+      r.addEventListener('input', () => { set1(+r.value); save(); refresh(); }); l.appendChild(r); box.appendChild(l);
+    };
+    sl('Move left or right', Math.round(ph.fx * 100), 0, 100, (v) => { ph.fx = v / 100; });
+    sl('Move up or down', Math.round(ph.fy * 100), 0, 100, (v) => { ph.fy = v / 100; });
+    sl('Zoom', Math.round((ph.zoom || 1) * 100), 100, 300, (v) => { ph.zoom = v / 100; });
   }
   function autoText(f, d, region) { return typeof f.auto === 'function' ? (f.auto(d, region) || '') : (f.def || ''); }
 
@@ -187,6 +261,11 @@
     if (missText.size) w.push(`These lines have letters the font can't print, which would show as empty boxes: ${[...missText].slice(0, 4).join(', ')}${missText.size > 4 ? ' and more' : ''}.`);
     if (pgs[0] && pgs[0].fit && pgs[0].fit < 0.9) w.push('There is a lot of text, so everything on this card was made smaller to fit. Shorter lines will look better.');
     if (pgs[0] && pgs[0].nameSize && pgs[0].nameSize < 14) w.push(`With this many guests the names are small (${pgs[0].nameSize.toFixed(0)} pt, about ${(pgs[0].nameSize / 72 * 0.7 * 25.4).toFixed(1)} mm tall). A bigger poster size will make them easier to read.`);
+    const ph = pgs[0] && pgs[0].photo;
+    if (ph) {
+      if (ph.out) { if (ph.pxPerPt < ph.out * 0.66) w.push('The photo is small for a phone image, so it may look soft. A larger original will look sharper.'); }
+      else if (ph.pxPerPt * 72 < 150) w.push(`The photo is small for this size (about ${Math.round(ph.pxPerPt * 72)} dpi), so it may print blurry. Use the original photo, not one sent through a chat app, or zoom out.`);
+    }
     const left = sampleLeft(c);
     if (left.length) w.push(`Still the sample wording: ${left.join(', ')}. Change ${left.length > 1 ? 'these' : 'this'} before you print.`);
     return w.join(' ');
@@ -255,7 +334,7 @@
     const zip = window.fflate.zipSync(files, { level: 0 });
     await download(new Blob([zip], { type: 'application/zip' }), `${baseName()}_all-cards${unlocked ? '' : '_SAMPLE'}.zip`);
   }));
-  $('saveBtn').addEventListener('click', () => download(new Blob([JSON.stringify({ set: set.id, saved: new Date().toISOString(), state: st }, null, 1)], { type: 'application/json' }), `${baseName()}_card-details.json`));
+  $('saveBtn').addEventListener('click', () => download(new Blob([JSON.stringify({ set: set.id, saved: new Date().toISOString(), state: Object.assign({}, st, { photos: undefined }) }, null, 1)], { type: 'application/json' }), `${baseName()}_card-details.json`));
   $('loadFile').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
     try {
@@ -269,7 +348,9 @@
   let resetArmed = 0;
   $('resetBtn').addEventListener('click', () => {
     if (Date.now() - resetArmed > 5000) { resetArmed = Date.now(); $('resetBtn').textContent = 'Tap again to clear everything'; setTimeout(() => { $('resetBtn').textContent = 'Start over'; }, 5000); return; }
-    resetArmed = 0; $('resetBtn').textContent = 'Start over'; st = blank(); save(); init();
+    resetArmed = 0; $('resetBtn').textContent = 'Start over';
+    for (const cid of Object.keys(st.photos || {})) photoDel(cid);
+    st = blank(); save(); init();
   });
 
   WF.ensureFonts(set).then(() => { if (st.guests.length) showGuests(); });
@@ -290,6 +371,9 @@
     // page colours follow the design (set.ui: CSS variable name -> colour); sage uses the defaults in style.css
     for (const [k, v] of Object.entries(set.ui || {})) document.documentElement.style.setProperty('--' + k, v);
     $('setName').textContent = set.name; document.title = set.name + ' wedding cards: fill in your details';
+    // photos come back from storage a moment later; until then the cards show without them
+    const had = Object.keys(st.photos || {}).length;
+    if (had) restorePhotos().then(() => { save(); renderCardFields(); refresh(); });
     showUnlock(); buildShared(); showGuests(); buildCards(); buildSizes(); renderCardFields(); $('bleed').checked = st.bleed; refresh();
   }
   init();

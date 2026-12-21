@@ -130,7 +130,7 @@
 
   // ---------- Save the date ----------
   set.cards.push({
-    id: 'savedate', name: 'Save the date', group: 'Before the wedding', assets: ['cornerFrame', 'cornerSpraySmall'],
+    id: 'savedate', name: 'Save the date', group: 'Before the wedding', assets: ['cornerFrame', 'cornerSpraySmall', 'garlandSmall'], photo: true,
     sizes: [...P5x7, sz('phone', 'Phone image (1080 x 1920 px)', 'any', 360, 640, { png: 3, allowBleed: false })],
     fields: [{ key: 'label', label: 'Top line', def: 'Save the date' }, { key: 'names', label: 'Names', auto: couple },
       { key: 'date', label: 'Date', auto: date }, { key: 'place', label: 'Place', auto: (d) => d.city },
@@ -139,6 +139,23 @@
       const card = this; const r = size.region === 'any' ? (d.region || US) : size.region;
       const v = (k) => WF.fieldValue(card, d, k, r);
       const phone = size.id === 'phone';
+      const ph = WF.hasPhoto(d, card.id);
+      if (ph) {
+        // photo layout: the buyer's photo across the top, a sprig and the same lines underneath
+        const pH = phone ? 380 : 300;
+        return WF.layoutSingle(env, d, size, opts, {
+          ref: { w: 360, h: phone ? 640 : 504 }, photo: { ph, h: pH, edge: { id: 'garlandSmall', w: 250 } },
+          margin: (z, s) => ({ l: 30 * s, r: 30 * s, t: (pH + 40) * s, b: (phone ? 36 : 22) * s }),
+          items: () => [
+            { k: 'text', text: v('label'), font: N, size: 9, track: 0.35, upper: true, maxW: 290 },
+            { k: 'text', text: v('names'), font: S, size: 34, maxW: 290, fit: 'shrinkThenWrap', minScale: 0.7, lh: 1.05, gap: 11 },
+            { k: 'rule', w: 36, lw: 0.75, gap: 12 },
+            { k: 'text', text: v('date'), font: S6, size: 21, maxW: 290, fit: 'shrink', gap: 12 },
+            { k: 'text', text: v('place'), font: N, size: 8, track: 0.25, upper: true, maxW: 290, gap: 7 },
+            { k: 'text', text: v('note'), font: NI, size: 9, maxW: 290, gap: 12 },
+          ],
+        });
+      }
       return WF.layoutSingle(env, d, size, opts, {
         ref: { w: 360, h: phone ? 640 : 504 },
         layers: phone ? [{ id: 'cornerSpraySmall', anchor: 'tl', wFrac: 0.62 }, { id: 'cornerSpraySmall', anchor: 'br', wFrac: 0.62, rot180: true }] : [{ id: 'cornerFrame', mode: 'cover' }],
@@ -291,12 +308,26 @@
 
   // ---------- Thank-you card ----------
   set.cards.push({
-    id: 'thanks', name: 'Thank-you card', group: 'After the wedding', assets: ['wreath'], sizes: P5x7,
-    fields: [{ key: 'title', label: 'Words in the wreath', def: 'Thank\nyou', type: 'textarea' },
+    id: 'thanks', name: 'Thank-you card', group: 'After the wedding', assets: ['wreath', 'garlandSmall'], sizes: P5x7, photo: true,
+    fields: [{ key: 'title', label: 'Big words (in the wreath, or under the photo)', def: 'Thank\nyou', type: 'textarea' },
       { key: 'msg', label: 'Message', type: 'textarea', def: 'Thank you for celebrating with us.\nYour love and support mean the world to us.' },
       { key: 'signoff', label: 'Sign-off', def: 'With love,' }, { key: 'names', label: 'Names', auto: couple }],
     build(env, d, size, opts) {
       const card = this; const v = (k) => WF.fieldValue(card, d, k, size.region);
+      const ph = WF.hasPhoto(d, card.id);
+      if (ph) {
+        // photo layout: the photo across the top, the big words on one line underneath
+        return WF.layoutSingle(env, d, size, opts, {
+          ref: { w: 360, h: 504 }, photo: { ph, h: 280, edge: { id: 'garlandSmall', w: 250 } },
+          margin: (z, s) => ({ l: 30 * s, r: 30 * s, t: 320 * s, b: 24 * s }),
+          items: () => [
+            { k: 'text', text: v('title').replace(/\s*\n\s*/g, ' '), font: S, size: 36, maxW: 290, fit: 'shrinkThenWrap', minScale: 0.7, lh: 1.05 },
+            { k: 'text', text: v('msg'), font: N, size: 8.5, lh: 1.7, maxW: 290, gap: 16 },
+            { k: 'text', text: v('signoff'), font: NI, size: 8.5, maxW: 290, gap: 12 },
+            { k: 'text', text: v('names'), font: S, size: 20, maxW: 290, fit: 'shrinkThenWrap', gap: 7 },
+          ],
+        });
+      }
       return WF.layoutSingle(env, d, size, opts, {
         ref: { w: 360, h: 504 }, margin: even(30),
         items: () => [

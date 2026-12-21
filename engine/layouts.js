@@ -29,12 +29,25 @@
     const page = WF.makePage(size.w, size.h, opts.bleed && size.allowBleed !== false ? opts.bleed : 0);
     const layers = typeof spec.layers === 'function' ? spec.layers(size) : spec.layers || [];
     const ops = WF.artOps(env, layers, page, s);
+    // buyer's photo across the top of the card, into the bleed on three sides; spec.photo.h is its height below the trim top
+    let photo = null;
+    if (spec.photo) {
+      const B = page.bleedBox, h = spec.photo.h * s;
+      const r = WF.photoOps(spec.photo.ph, { x: B.x, y: B.y, w: B.w, h: page.y - B.y + h }, 'bg');
+      ops.push(...r.ops); photo = { pxPerPt: r.pxPerPt, out: size.png || 0 };
+      // the set's art laid across the photo's lower edge, so the photo sits inside the design
+      if (spec.photo.edge) {
+        const E = spec.photo.edge, id = env.setId + '/' + E.id, m = WF.assets[id].meta;
+        const w = E.w * s, hh = w * m.h / m.w, cy = page.y + h + (E.dy || 0) * s;
+        ops.push({ t: 'img', id, x: page.x + (page.w - w) / 2, y: cy - hh / 2, w, h: hh, role: 'bg' });
+      }
+    }
     const m = spec.margin(size, s); // {t,r,b,l} in pt from trim edge
     const region = { x: page.x + m.l, y: page.y + m.t, w: page.w - m.l - m.r, h: page.h - m.t - m.b };
     const items = spec.items(d, size.region, size);
     const st = WF.stackInRegion(items, s, env, region);
     ops.push(...st.ops);
-    return [{ W: page.W, H: page.H, ops, trim: page, bleed: page.bleed, fit: st.fit, name: spec.name || env.card.id, check: { kind: 'single', region, boxes: st.boxes } }];
+    return [{ W: page.W, H: page.H, ops, trim: page, bleed: page.bleed, fit: st.fit, photo, name: spec.name || env.card.id, check: { kind: 'single', region, boxes: st.boxes } }];
   };
 
   // small cards (place cards) laid out on sheets with crop marks, or one per page
