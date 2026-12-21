@@ -1,5 +1,5 @@
 [hidden] { display: none !important; }
-:root { --ink: #3f4d3b; --muted: #6f7a6b; --line: #dfe3dc; --bg: #f7f6f2; --card: #ffffff; --accent: #5b7253; --accent2: #eef2ea; }
+:root { --ink: #3f4d3b; --muted: #6f7a6b; --line: #dfe3dc; --bg: #f7f6f2; --card: #ffffff; --accent: #5b7253; --accent2: #eef2ea; --focus: #c9d6c2; --placeholder: #9aa294; }
 * { box-sizing: border-box; }
 body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
 .top { display: flex; gap: 24px; justify-content: space-between; align-items: flex-start; padding: 20px 28px; border-bottom: 1px solid var(--line); background: var(--card); flex-wrap: wrap; }
@@ -24,9 +24,9 @@ summary::-webkit-details-marker { display: none; }
 .fields { display: grid; gap: 8px; margin-top: 6px; }
 .lab { display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
 input, select, textarea { font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: #fff; width: 100%; }
-input::placeholder, textarea::placeholder { color: #9aa294; }
+input::placeholder, textarea::placeholder { color: var(--placeholder); }
 textarea { resize: vertical; }
-input:focus, select:focus, textarea:focus { outline: 2px solid #c9d6c2; border-color: var(--accent); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--focus); border-color: var(--accent); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
 .row.small .btn { font-size: 13px; }
 .btn { text-decoration: none; display: inline-block; }

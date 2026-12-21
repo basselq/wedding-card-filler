@@ -274,6 +274,8 @@
     });
   })();
   function init() {
+    // page colours follow the design (set.ui: CSS variable name -> colour); sage uses the defaults in style.css
+    for (const [k, v] of Object.entries(set.ui || {})) document.documentElement.style.setProperty('--' + k, v);
     $('setName').textContent = set.name; document.title = set.name + ' wedding cards: fill in your details';
     showUnlock(); buildShared(); showGuests(); buildCards(); buildSizes(); renderCardFields(); $('bleed').checked = st.bleed; refresh();
   }
