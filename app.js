@@ -183,9 +183,9 @@
     const used = new Set(['name1', 'name2', 'date']);
     if (/invitation|details|rsvp/.test(c.id)) ['full1', 'full2', 'time', 'venue', 'address', 'city', 'website', 'rsvpBy'].forEach((k) => used.add(k));
     if (c.id === 'savedate') used.add('city');
-    for (const f of set.shared) if (used.has(f.key) && st.details[f.key] && st.details[f.key] === set.sample[f.key]) out.push(f.label.replace(/ \(.*\)/, '').toLowerCase());
+    for (const f of set.shared) if (used.has(f.key) && st.details[f.key] && st.details[f.key] === set.sample[f.key]) out.push(f.label.replace(/ \(optional\)/i, '').toLowerCase());
     const own = st.cards[c.id] || {};
-    for (const f of c.fields) if (f.sample && !(own[f.key] || '').trim()) out.push(f.label.replace(/ \(.*\)/, '').toLowerCase());
+    for (const f of c.fields) if (f.sample && !(own[f.key] || '').trim()) out.push(f.label.replace(/ \(optional\)/i, '').toLowerCase());
     return out.slice(0, 6);
   }
   $('prevPg').addEventListener('click', () => { if (st.page > 0) { st.page--; draw(); } });
@@ -260,6 +260,19 @@
 
   WF.ensureFonts(set).then(() => { if (st.guests.length) showGuests(); });
   if (set.guestSheetCopyUrl && /^https:\/\/docs\.google\.com\//.test(set.guestSheetCopyUrl)) { $('sheetLink').href = set.guestSheetCopyUrl; $('sheetLink').hidden = false; }
+  // ---------- design picker (each design has its own unlock code; details carry over the first time) ----------
+  (function () {
+    const sel = $('setSel'); if (!sel) return;
+    const ids = Object.keys(WF.sets);
+    if (ids.length < 2) { sel.closest('label').hidden = true; return; }
+    for (const id of ids) { const o = document.createElement('option'); o.value = id; o.textContent = WF.sets[id].name; sel.appendChild(o); }
+    sel.value = set.id;
+    sel.addEventListener('change', () => {
+      const id = sel.value; if (!WF.sets[id] || id === set.id) return;
+      try { if (!localStorage.getItem('wf:' + id)) localStorage.setItem('wf:' + id, JSON.stringify(st)); } catch (e) { /* ignore */ }
+      const q = new URLSearchParams(location.search); q.set('set', id); location.search = q.toString();
+    });
+  })();
   function init() {
     $('setName').textContent = set.name; document.title = set.name + ' wedding cards: fill in your details';
     showUnlock(); buildShared(); showGuests(); buildCards(); buildSizes(); renderCardFields(); $('bleed').checked = st.bleed; refresh();

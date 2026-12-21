@@ -279,7 +279,7 @@
         footer: () => [{ k: 'art', id: 'sprig', w: 450 }],
         gapHead: 100, gapFoot: 100,
         tables: (dd) => WF.tablesFromGuests(dd.guests || []).map((t) => ({ label: t.label, names: sortN ? [...t.names].sort((a, b) => a.localeCompare(b)) : t.names })),
-        grid: { headFont: S6, headSize: 51, nameFont: N, nameSize: 31.5, nameLh: 1.55, headGap: 22, rowGap: 72, colPad: 18, maxK: 1 },
+        grid: { headFont: S6, headSize: 51, nameFont: N, nameSize: 31.5, nameLh: 1.55, headGap: 22, rowGap: 72, colPad: 18, maxK: 1.5 },
       });
     },
   });

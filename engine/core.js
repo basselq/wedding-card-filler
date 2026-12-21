@@ -182,7 +182,7 @@
     const dx = it.align === 'left' ? 0 : -midX;
     return {
       w: lt.ink.x1 - lt.ink.x0, h, lt,
-      draw: (cx, top) => textOps(lt, cx + dx, top - lt.ink.y0, it.color || env.ink, { role: it.role || 'text' }),
+      draw: (cx, top) => textOps(lt, cx + dx, top - lt.ink.y0, it.color || (env.set && env.set.inkSerif && /^serif/.test(it.font) ? env.set.inkSerif : env.ink), { role: it.role || 'text' }),
     };
   };
   ITEM.rule = (it, s, env) => {

@@ -134,7 +134,13 @@
       };
       if (!fits(lo)) continue;
       for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
-      const k = Math.min(lo, g.maxK || 1);
+      // above full size (maxK > 1), grow only while nearly every name and heading still fits its column unshrunk,
+      // so a short list gets bigger type without long names shrinking to odd sizes beside their neighbours
+      const colW0 = R.w / cols, kw = [];
+      for (const P of pre) { kw.push(colW0 / (P.hw + 2 * g.colPad * s)); for (const w of P.nw) kw.push(colW0 / (w + 2 * g.colPad * s)); }
+      kw.sort((a, b) => a - b);
+      const kEven = Math.max(1, kw[Math.floor(kw.length * 0.1)] || 1);
+      const k = Math.min(lo, g.maxK || 1, kEven);
       // prefer the larger type (rounded, so near-equal options tie); on a tie prefer the column count
       // that suits the page shape, then fewer empty slots in the last row
       const target = Math.sqrt(n * (R.w / gridH) * 1.5);
