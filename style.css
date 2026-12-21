@@ -1,0 +1,54 @@
+:root { --ink: #3f4d3b; --muted: #6f7a6b; --line: #dfe3dc; --bg: #f7f6f2; --card: #ffffff; --accent: #5b7253; --accent2: #eef2ea; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+.top { display: flex; gap: 24px; justify-content: space-between; align-items: flex-start; padding: 20px 28px; border-bottom: 1px solid var(--line); background: var(--card); flex-wrap: wrap; }
+h1 { margin: 0 0 4px; font: 500 28px/1.1 Georgia, "Times New Roman", serif; }
+.sub { margin: 0; color: var(--muted); max-width: 640px; }
+.unlock { max-width: 360px; }
+.unlock form { display: flex; gap: 6px; margin: 8px 0 4px; }
+.unlock input { flex: 1; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #f4eadb; color: #7a5a22; font-size: 13px; }
+.pill.ok { background: var(--accent2); color: var(--accent); }
+.layout { display: grid; grid-template-columns: minmax(320px, 460px) 1fr; gap: 20px; padding: 20px 28px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 12px; } .top { padding: 14px; } .previewPanel { position: static; order: -1; } .canvasWrap { min-height: 0; padding: 10px; } }
+button:focus-visible, .btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.previewPanel { position: sticky; top: 12px; }
+.step { border-bottom: 1px solid var(--line); padding: 8px 0 12px; }
+.step:last-child { border-bottom: 0; }
+summary { cursor: pointer; font-weight: 600; padding: 6px 0; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; margin-right: 6px; }
+.count { color: var(--muted); font-weight: 400; }
+.fields { display: grid; gap: 8px; margin-top: 6px; }
+.lab { display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
+input, select, textarea { font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: #fff; width: 100%; }
+input::placeholder, textarea::placeholder { color: #9aa294; }
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #c9d6c2; border-color: var(--accent); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.row.small .btn { font-size: 13px; }
+.btn { text-decoration: none; display: inline-block; }
+.btn, button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.ghost { background: transparent; }
+button:disabled { opacity: .5; cursor: default; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button.on, .cards button.on { background: var(--accent2); color: var(--accent); font-weight: 600; }
+.cards { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.cards button { font-size: 14px; padding: 6px 10px; }
+.opts { display: grid; gap: 4px; margin: 8px 0; }
+.chk { font-size: 14px; display: flex; gap: 6px; align-items: center; }
+.chk input { width: auto; }
+.hint { color: var(--muted); font-size: 13px; margin: 6px 0; }
+.msg { font-size: 13px; margin: 6px 0; min-height: 1em; }
+.warn { color: #8a4b12; }
+.tablesum { font-size: 12px; color: var(--muted); }
+.previewBar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 600; }
+.pager button { padding: 2px 9px; margin: 0 4px; }
+.canvasWrap { position: relative; display: grid; place-items: center; background: #eceae4; border-radius: 10px; padding: 16px; min-height: 360px; }
+canvas { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12); max-width: 100%; }
+.busy { position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,.9); padding: 3px 10px; border-radius: 99px; font-size: 13px; }
+.actions { margin-top: 10px; }
+body.working { cursor: progress; }

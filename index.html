@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sage Greenery wedding cards: fill in your details</title>
+<meta name="claude:search" content="A wedding stationery filler for the Sage Greenery set. You type the couple's names, date and venue once, add a guest list, and download print-ready PDFs of invitations, save the dates, menus, place cards, table numbers, a seating chart, a welcome sign and thank-you cards. Watercolour eucalyptus art on white cards with a live preview, like a print-your-own wedding suite.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1 id="setName">Sage Greenery</h1>
+    <p class="sub">Fill in your details once, then download print-ready cards. Everything stays on this device: nothing you type or upload is sent anywhere.</p>
+  </div>
+  <div id="unlockBox" class="unlock">
+    <span id="unlockState" class="pill">Sample mode</span>
+    <form id="unlockForm"><input id="unlockCode" placeholder="Unlock code" autocomplete="off" aria-label="Unlock code"><button>Unlock</button></form>
+    <p id="unlockMsg" class="hint">Your code is in the PDF you downloaded from Etsy. Until you enter it, downloads carry a SAMPLE mark.</p>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel" id="left">
+    <details open class="step"><summary><span class="n">1</span> Your wedding details</summary>
+      <div id="sharedFields" class="fields"></div>
+      <p class="hint">These fill every card. You can still change any line on a single card below.</p>
+    </details>
+
+    <details class="step" id="guestStep"><summary><span class="n">2</span> Guest list <span id="guestCount" class="count"></span></summary>
+      <p class="hint">Needed for place cards, the seating chart and table numbers. Start from the guest list template (Excel, or a Google Sheets copy of your own): it has the columns <b>Name</b>, <b>Table</b> and <b>Meal</b> the app reads, and opens in Excel or Google Sheets. Then choose the saved file here (.xlsx or .csv), or copy your rows and paste them below. Names print in the Latin alphabet, accents included (é, ñ, ø, ł); other alphabets such as Arabic, Greek or Chinese can't be printed.</p>
+      <div class="row">
+        <button id="templateBtn" class="btn" type="button">Excel template</button>
+        <a id="sheetLink" class="btn" href="#" target="_blank" rel="noopener" hidden>Google Sheets template</a>
+        <label class="btn">Choose file<input type="file" id="guestFile" accept=".csv,.tsv,.txt,.xlsx" hidden></label>
+        <button id="sampleGuestsBtn" class="btn ghost" type="button">Try a sample list</button>
+      </div>
+      <textarea id="guestPaste" rows="5" placeholder="Or paste here: one guest per line, name then table, e.g.&#10;Amelia Hartwell	1&#10;James Okafor	1"></textarea>
+      <div id="guestMsg" class="msg" aria-live="polite"></div>
+      <div id="guestTables" class="tablesum"></div>
+    </details>
+
+    <details open class="step"><summary><span class="n">3</span> Choose a card</summary>
+      <div class="row">
+        <div class="seg" role="radiogroup" aria-label="Paper sizes">
+          <button type="button" role="radio" data-region="us" class="on">US sizes</button>
+          <button type="button" role="radio" data-region="intl">International sizes</button>
+        </div>
+      </div>
+      <div id="cardList" class="cards"></div>
+      <label class="lab">Size <select id="sizeSel"></select></label>
+      <div id="cardOptions" class="opts"></div>
+      <div id="cardFields" class="fields"></div>
+      <p class="hint">Grey text shows what the card will say. Type over it to change a line; clear the box to go back.</p>
+    </details>
+  </section>
+
+  <section class="panel previewPanel">
+    <div class="previewBar">
+      <span id="previewTitle"></span>
+      <span class="pager"><button id="prevPg" type="button" aria-label="Previous page">‹</button><span id="pageNo"></span><button id="nextPg" type="button" aria-label="Next page">›</button></span>
+    </div>
+    <div class="canvasWrap"><canvas id="preview" role="img" aria-label="Card preview"></canvas><div id="busy" class="busy" hidden>Preparing…</div></div>
+    <div id="warn" class="msg warn" aria-live="polite"></div>
+    <div class="actions">
+      <label class="chk"><input type="checkbox" id="bleed"> Add bleed for a print shop (0.125 in / 3 mm)</label>
+      <div class="row">
+        <button id="pdfBtn" class="btn primary" type="button">Download PDF</button>
+        <button id="pngBtn" class="btn" type="button" hidden>Download phone image</button>
+        <button id="allBtn" class="btn ghost" type="button">Download every card</button>
+      </div>
+      <p class="hint">Print at 100% (actual size), not "fit to page". Use card stock and check one copy before printing the rest.</p>
+    </div>
+    <div class="row small">
+      <button id="saveBtn" class="btn ghost" type="button">Save my details to a file</button>
+      <label class="btn ghost">Open saved details<input type="file" id="loadFile" accept=".json" hidden></label>
+      <button id="resetBtn" class="btn ghost" type="button">Start over</button>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.umd.min.js"></script>
+<script src="vendor/fflate.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="engine/core.js"></script>
+<script src="engine/layouts.js"></script>
+<script src="engine/render.js"></script>
+<script src="engine/sha256.js"></script>
+<script src="sets/sage/set.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

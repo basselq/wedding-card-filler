@@ -1,0 +1,2 @@
+fontkit (@pdf-lib/fontkit): MIT licence, Copyright Devon Govett.
+qrcode-generator: MIT licence, Copyright Kazuhiko Arase (notice kept at the top of qrcode.js).
